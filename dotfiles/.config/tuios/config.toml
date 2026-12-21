@@ -63,5 +63,6 @@ duration = 3
 warning_duration = 3
 
 [startup]
+daemon = true
 tiled = true
 layout = "scrolling"
