@@ -22,8 +22,10 @@ changes never requires re-flashing an SD card.
    - `.deb` installs (such as `tbrowser`) pass `--reinstall --allow-downgrades`
      so a rebuilt same-version package or older `--tbrowser-version` always
      applies.
-   - Binaries that may currently be running (such as `tuios`) are staged in a
-     temporary directory and replaced atomically (`mv -f`) to avoid `ETXTBSY`
+   - Upstream `tuios/install.sh` ignores `INSTALL_DIR` and installs directly
+     into `/usr/local/bin/tuios` (with an atomic fallback copy if placed under
+     `/root/.local/bin/tuios`); managed configs, scripts, and dotfiles are
+     replaced atomically via `install_atomic` (`mv -f`) to avoid `ETXTBSY`
      ("Text file busy").
    - Source-built daemons (such as `keyd` on Bookworm) stop their service
      before `make install` and reload systemd units afterward.

@@ -511,14 +511,17 @@ if [[ "$SKIP_TUIOS" == true ]]; then
 else
     log "Step 5/9: Installing tuios..."
     TUIOS_INSTALLER="$TMP_DIR/tuios-install.sh"
-    TUIOS_STAGE_DIR="$TMP_DIR/tuios-bin"
-    run_cmd mkdir -p "$TUIOS_STAGE_DIR"
     run_cmd curl -fsSL https://raw.githubusercontent.com/Gaurav-Gosain/tuios/main/install.sh -o "$TUIOS_INSTALLER"
-    run_cmd env INSTALL_DIR="$TUIOS_STAGE_DIR" bash "$TUIOS_INSTALLER"
-    if [[ "$DRY_RUN" != true && ! -x "$TUIOS_STAGE_DIR/tuios" ]]; then
-        die "tuios installation completed, but $TUIOS_STAGE_DIR/tuios was not found or is not executable."
+    run_cmd bash "$TUIOS_INSTALLER"
+    if [[ "$DRY_RUN" != true ]]; then
+        if [[ -x /usr/local/bin/tuios ]]; then
+            :
+        elif [[ -x /root/.local/bin/tuios ]]; then
+            install_atomic /root/.local/bin/tuios /usr/local/bin/tuios 0755
+        else
+            die "tuios installation completed, but /usr/local/bin/tuios was not found or is not executable."
+        fi
     fi
-    install_atomic "$TUIOS_STAGE_DIR/tuios" /usr/local/bin/tuios 0755
 fi
 
 # 6. tbrowser installation
