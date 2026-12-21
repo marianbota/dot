@@ -27,6 +27,8 @@ changes never requires re-flashing an SD card.
      `/root/.local/bin/tuios`); managed configs, scripts, and dotfiles are
      replaced atomically via `install_atomic` (`mv -f`) to avoid `ETXTBSY`
      ("Text file busy").
+   - `cliamp` is downloaded from GitHub Releases and installed atomically to
+     `/usr/local/bin/cliamp` via `install_atomic` (`mv -f`).
    - Source-built daemons (such as `keyd` on Bookworm) stop their service
      before `make install` and reload systemd units afterward.
    - Nerd Font installs replace `/usr/local/share/fonts/nerd-fonts/JetBrainsMono/`
@@ -48,6 +50,7 @@ changes never requires re-flashing an SD card.
    - `/etc/greetd/config.toml`
    - `/usr/local/bin/tbrowser-session`
    - `/usr/local/bin/tuios`
+   - `/usr/local/bin/cliamp`
    - `/usr/local/share/fonts/nerd-fonts/JetBrainsMono/`
    - `/var/cache/tuigreet` (ownership enforced recursively for the greeter user)
    - `/etc/skel/<dotfile>` (mirrored from `dotfiles/` for newly created users)

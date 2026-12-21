@@ -22,6 +22,8 @@ Debian `x86_64` / `arm64` installs:
   browsers inside `tuios` panes (via Sixel / KGP).
 - **`epiphany-browser`** — default PoC browser (with optional `chromium` or
   `firefox-esr`).
+- **`cliamp`** (`https://www.cliamp.stream/`) — Winamp-inspired terminal music
+  player (installed to `/usr/local/bin/cliamp` with `alsa-utils`).
 
 ## PoC Installation
 
@@ -74,7 +76,7 @@ sudo bash install.sh --repo-ref main
 sudo ./install.sh --user pi
 
 # Skip components you already have installed
-sudo ./install.sh --skip-tuios --skip-tbrowser --skip-font --skip-dotfiles
+sudo ./install.sh --skip-tuios --skip-tbrowser --skip-cliamp --skip-font --skip-dotfiles
 ```
 
 ### Custom user dotfiles (`dotfiles/`)
