@@ -70,6 +70,15 @@ sudo bash install.sh --repo-ref main
 sudo ./install.sh --skip-tuios --skip-tbrowser
 ```
 
+### Re-running & Idempotency
+
+[`install.sh`](./install.sh) is designed to be safely re-run over and over —
+including from inside a live `cage` + `foot` + `tuios` session or after an
+interrupted run — converging to the same state as a fresh install without
+needing to re-flash an SD card. See
+[`docs/installer-design.md`](./docs/installer-design.md) for the contract and
+ownership boundaries.
+
 After installation completes, reboot to launch the `greetd` login screen:
 
 ```sh
@@ -100,5 +109,7 @@ cage -s -- foot tuios
   `greetd` config (`/etc/greetd/config.toml`)
 - [`configs/ghostty/config`](./configs/ghostty/config) — optional `x86`
   Ghostty config reference for `~/.config/ghostty/config`
+- [`docs/installer-design.md`](./docs/installer-design.md) — idempotency &
+  reinstallability contract for `install.sh`
 - [`docs/super-key-setup.md`](./docs/super-key-setup.md) — `Super` key design
   and key separation (`Super` → `tuios`, `Ctrl` → apps & `tbrowser`)

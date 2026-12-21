@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# INVARIANT: This installer must remain strictly idempotent and safe to re-run
+# (including from a live session or after an interrupted run). Re-running must
+# converge to the same system state as a fresh install. See docs/installer-design.md.
+
 SCRIPT_DIR=""
 if [[ -n "${BASH_SOURCE[0]:-}" && -f "${BASH_SOURCE[0]}" ]]; then
     SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -178,6 +182,7 @@ if [[ -r /proc/device-tree/model ]]; then
 fi
 
 TMP_DIR="$(mktemp -d)"
+chmod 0755 "$TMP_DIR"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
 run_cmd() {
@@ -194,7 +199,11 @@ run_cmd() {
 }
 
 apt_install() {
-    run_cmd env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "$@"
+    run_cmd env DEBIAN_FRONTEND=noninteractive apt-get install -y \
+        --no-install-recommends \
+        -o Dpkg::Options::=--force-confdef \
+        -o Dpkg::Options::=--force-confold \
+        "$@"
 }
 
 apt_has_package() {
@@ -222,6 +231,19 @@ fetch_repo_file() {
     FETCHED_FILE="$dest"
 }
 
+install_atomic() {
+    local src="$1"
+    local dest="$2"
+    local mode="$3"
+    local dest_dir tmp_dest
+    dest_dir="$(dirname "$dest")"
+    tmp_dest="${dest_dir}/.$(basename "$dest").tmp.$$"
+
+    run_cmd install -d -m 0755 "$dest_dir"
+    run_cmd install -m "$mode" "$src" "$tmp_dest"
+    run_cmd mv -f "$tmp_dest" "$dest"
+}
+
 install_file_with_backup() {
     local src="$1"
     local dest="$2"
@@ -233,8 +255,7 @@ install_file_with_backup() {
         if [[ -e "$dest" ]] && { [[ ! -f "$src" ]] || ! cmp -s "$src" "$dest"; }; then
             log "Would back up existing $dest -> ${dest}.bak (if different)"
         fi
-        run_cmd install -d -m 0755 "$dest_dir"
-        run_cmd install -m "$mode" "$src" "$dest"
+        install_atomic "$src" "$dest" "$mode"
         return
     fi
 
@@ -245,7 +266,7 @@ install_file_with_backup() {
             log "Backed up existing $dest -> ${dest}.bak"
         fi
     fi
-    install -m "$mode" "$src" "$dest"
+    install_atomic "$src" "$dest" "$mode"
 }
 
 log "Platform: $OS_PRETTY | arch=$ARCH | rpi=$IS_RPI | browser=$BROWSER | dry-run=$DRY_RUN"
@@ -254,7 +275,8 @@ if [[ "$IS_RPI" == true ]]; then
 fi
 
 # 1. Base APT packages (intentionally omits seatd so greetd + systemd-logind manage seats cleanly)
-log "Step 1/8: Updating package index and installing base packages..."
+log "Step 1/8: Recovering dpkg state, updating package index, and installing base packages..."
+run_cmd env DEBIAN_FRONTEND=noninteractive dpkg --configure -a
 run_cmd env DEBIAN_FRONTEND=noninteractive apt-get update
 BASE_PACKAGES=(
     ca-certificates
@@ -313,6 +335,11 @@ else
     apt_install build-essential git
     run_cmd git clone --depth 1 https://github.com/rvaiya/keyd.git "$TMP_DIR/keyd"
     run_cmd make -C "$TMP_DIR/keyd"
+    if [[ "$DRY_RUN" == true ]]; then
+        log "Would stop keyd.service if active before make install."
+    elif systemctl is-active --quiet keyd.service 2>/dev/null; then
+        systemctl stop keyd.service
+    fi
     run_cmd make -C "$TMP_DIR/keyd" install
     run_cmd systemctl daemon-reload
 fi
@@ -323,11 +350,14 @@ if [[ "$SKIP_TUIOS" == true ]]; then
 else
     log "Step 5/8: Installing tuios..."
     TUIOS_INSTALLER="$TMP_DIR/tuios-install.sh"
+    TUIOS_STAGE_DIR="$TMP_DIR/tuios-bin"
+    run_cmd mkdir -p "$TUIOS_STAGE_DIR"
     run_cmd curl -fsSL https://raw.githubusercontent.com/Gaurav-Gosain/tuios/main/install.sh -o "$TUIOS_INSTALLER"
-    run_cmd env INSTALL_DIR=/usr/local/bin bash "$TUIOS_INSTALLER"
-    if [[ "$DRY_RUN" != true && ! -x /usr/local/bin/tuios ]]; then
-        die "tuios installation completed, but /usr/local/bin/tuios was not found or is not executable."
+    run_cmd env INSTALL_DIR="$TUIOS_STAGE_DIR" bash "$TUIOS_INSTALLER"
+    if [[ "$DRY_RUN" != true && ! -x "$TUIOS_STAGE_DIR/tuios" ]]; then
+        die "tuios installation completed, but $TUIOS_STAGE_DIR/tuios was not found or is not executable."
     fi
+    install_atomic "$TUIOS_STAGE_DIR/tuios" /usr/local/bin/tuios 0755
 fi
 
 # 6. tbrowser installation
@@ -343,8 +373,9 @@ else
         DEB_PATH="$TMP_DIR/tbrowser_${TBROWSER_VERSION}_${ARCH}.deb"
         log "Downloading $TBROWSER_URL"
         run_cmd curl -fsSL -o "$DEB_PATH" "$TBROWSER_URL"
+        run_cmd chmod 0644 "$DEB_PATH"
     fi
-    apt_install "$DEB_PATH"
+    apt_install --reinstall --allow-downgrades "$DEB_PATH"
 fi
 
 # 7. Deploy configuration files and session wrapper
@@ -381,6 +412,7 @@ fi
 if [[ "$USE_TUIGREET" == true ]]; then
     GREETER_CMD="tuigreet --time --remember --greeting 'Tbrowser Distro' --cmd /usr/local/bin/tbrowser-session"
     run_cmd install -d -m 0750 -o "$GREETD_USER" -g "$GREETD_USER" /var/cache/tuigreet
+    run_cmd chown -R "${GREETD_USER}:${GREETD_USER}" /var/cache/tuigreet
 else
     GREETER_CMD="agreety --cmd /usr/local/bin/tbrowser-session"
 fi
@@ -398,6 +430,7 @@ install_file_with_backup "$GREETD_CONFIG_TMP" /etc/greetd/config.toml 0644
 
 # 8. Configure systemd services (do NOT start greetd now so active TTY sessions stay alive)
 log "Step 8/8: Enabling systemd services..."
+run_cmd systemctl daemon-reload
 run_cmd systemctl enable keyd.service
 run_cmd systemctl restart keyd.service
 
