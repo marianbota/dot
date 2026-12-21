@@ -553,11 +553,11 @@ else
     run_cmd rm -rf "$FONT_DEST"
     run_cmd install -d -m 0755 "$FONT_DEST"
     if [[ "$DRY_RUN" == true ]]; then
-        run_cmd find "$FONT_STAGE" -type f '(' -iname '*.ttf' -o -iname '*.otf' ')' -exec install -m 0644 '{}' "$FONT_DEST/" '+'
+        run_cmd find "$FONT_STAGE" -type f '(' -iname '*.ttf' -o -iname '*.otf' ')' -exec install -m 0644 -t "$FONT_DEST" '{}' '+'
     else
         mapfile -d '' -t font_files < <(find "$FONT_STAGE" -type f \( -iname '*.ttf' -o -iname '*.otf' \) -print0)
         [[ "${#font_files[@]}" -gt 0 ]] || die "No .ttf/.otf font files found in $FONT_ARCHIVE"
-        install -m 0644 "${font_files[@]}" "$FONT_DEST/"
+        install -m 0644 -t "$FONT_DEST" "${font_files[@]}"
     fi
     run_cmd fc-cache -f /usr/local/share/fonts
 fi
