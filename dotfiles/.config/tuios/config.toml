@@ -2,6 +2,7 @@
 left = ["mode", "workspaces", "trail", "tape"]
 center = ["windows"]
 right = ["notifications", "copy-help", "custom/network", "custom/bluetooth", "custom/audio", "cpu", "ram", "clock", "session-controls"]
+meter_interval_ms = 2000
 
 [dock.custom.network]
 command = "$HOME/.config/tuios/dock/network.sh"
@@ -20,3 +21,46 @@ command = "$HOME/.config/tuios/dock/audio.sh"
 refresh = "5s"
 on-click = "$HOME/.config/tuios/dock/audio-click.sh"
 max-width = 16
+
+[appearance]
+theme = "catppuccin_macchiato"
+glyphs = "unicode"
+border_style = "rounded"
+frame_panels = false
+window_title_style = "pill"
+window_title_align = "left"
+hide_scrollbar = false
+gap = 0
+tiling_scheme = "smart_split"
+drop_preview = "outline"
+background = "theme"
+dock_background = "off"
+show_clock = true
+show_cpu = true
+show_ram = true
+dock_compact = false
+right_click_opens_menu = true
+max_fps = 30
+
+[appearance.scrollbar]
+style = "track"
+
+[appearance.sidebar]
+background = "off"
+enabled = true
+per_session = true
+show_numbers = false
+folder_click = "navigate"
+
+[appearance.sidebar.left]
+enabled = true
+
+[appearance.sidebar.right]
+enabled = false
+
+[notifications]
+duration = 3
+warning_duration = 3
+
+[startup]
+layout = "scrolling"
