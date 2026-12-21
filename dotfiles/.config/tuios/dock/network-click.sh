@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # TUIOS custom dock click handler: Wi-Fi / Ethernet.
+# Note: tuios passes TUIOS_CLICK_BUTTON as a Bubble Tea v2 MouseButton int
+# (1=left, 2=middle, 3=right). Right-click on the dock opens tuios's context menu.
 
-BUTTON="${TUIOS_CLICK_BUTTON:-left}"
+BUTTON="${TUIOS_CLICK_BUTTON:-1}"
 SESSION_ARGS=()
 if [[ -n "${TUIOS_SESSION:-}" ]]; then
     SESSION_ARGS=(-s "$TUIOS_SESSION")
@@ -13,12 +15,12 @@ refresh_dock() {
 }
 
 case "$BUTTON" in
-    left)
-        if command -v tuios >/dev/null 2>&1 && command -v nmtui >/dev/null 2>&1; then
-            tuios new-window network "${SESSION_ARGS[@]}" -- sh -c 'nmtui; tuios refresh-dock custom/network' >/dev/null 2>&1 || true
-        fi
+    1|left)
+        command -v tuios >/dev/null 2>&1 || { echo "tuios not found" >&2; exit 1; }
+        command -v nmtui >/dev/null 2>&1 || { echo "nmtui not found" >&2; exit 1; }
+        tuios new-window network "${SESSION_ARGS[@]}" -- sh -c 'nmtui; tuios refresh-dock custom/network' >/dev/null
         ;;
-    right)
+    2|middle|center|3|right)
         if command -v nmcli >/dev/null 2>&1; then
             wifi_state="$(nmcli radio wifi 2>/dev/null || true)"
             if [[ "$wifi_state" == "enabled" ]]; then
@@ -29,12 +31,6 @@ case "$BUTTON" in
                 fi
                 nmcli radio wifi on >/dev/null 2>&1 || true
             fi
-        fi
-        refresh_dock
-        ;;
-    middle|center)
-        if command -v nmcli >/dev/null 2>&1; then
-            nmcli device wifi rescan >/dev/null 2>&1 || true
         fi
         refresh_dock
         ;;

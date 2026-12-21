@@ -93,18 +93,21 @@ adds two interactive widgets to the right side of the `tuios` dock:
 - **`custom/network`** (`network.sh` / `network-click.sh`) — shows Ethernet or
   Wi-Fi signal/SSID via `nmcli` (with `/sys/class/net` fallback).
   - **Left-click:** opens `nmtui` in a new `tuios` window.
-  - **Right-click:** toggles Wi-Fi radio on/off.
-  - **Middle-click:** triggers a Wi-Fi rescan.
+  - **Middle-click:** toggles Wi-Fi radio on/off.
 - **`custom/bluetooth`** (`bluetooth.sh` / `bluetooth-click.sh`) — shows
   Bluetooth adapter state and connected device(s) via `bluetoothctl`.
   - **Left-click:** opens `bluetui` (or `bluetoothctl` fallback) in a new
     `tuios` window.
-  - **Right-click:** toggles Bluetooth power on/off.
+  - **Middle-click:** toggles Bluetooth power on/off.
 - **`custom/audio`** (`audio.sh` / `audio-click.sh`) — shows default output
   volume and mute state via `wpctl` (with `amixer` fallback).
   - **Left-click:** opens `pulsemixer` (or `alsamixer` fallback) in a new
     `tuios` window.
-  - **Right-click:** toggles mute.
+  - **Middle-click:** toggles mute.
+
+> **Note:** Right-click anywhere on the `tuios` dock opens `tuios`'s built-in
+> dock context menu before reaching custom components, so quick-toggles use
+> middle-click.
 
 ### Custom user dotfiles (`dotfiles/`)
 

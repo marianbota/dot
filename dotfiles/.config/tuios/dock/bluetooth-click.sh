@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # TUIOS custom dock click handler: Bluetooth.
+# Note: tuios passes TUIOS_CLICK_BUTTON as a Bubble Tea v2 MouseButton int
+# (1=left, 2=middle, 3=right). Right-click on the dock opens tuios's context menu.
 
-BUTTON="${TUIOS_CLICK_BUTTON:-left}"
+BUTTON="${TUIOS_CLICK_BUTTON:-1}"
 SESSION_ARGS=()
 if [[ -n "${TUIOS_SESSION:-}" ]]; then
     SESSION_ARGS=(-s "$TUIOS_SESSION")
@@ -13,16 +15,18 @@ refresh_dock() {
 }
 
 case "$BUTTON" in
-    left)
-        if command -v tuios >/dev/null 2>&1; then
-            if command -v bluetui >/dev/null 2>&1; then
-                tuios new-window bluetooth "${SESSION_ARGS[@]}" -- sh -c 'bluetui; tuios refresh-dock custom/bluetooth' >/dev/null 2>&1 || true
-            elif command -v bluetoothctl >/dev/null 2>&1; then
-                tuios new-window bluetooth "${SESSION_ARGS[@]}" -- sh -c 'bluetoothctl; tuios refresh-dock custom/bluetooth' >/dev/null 2>&1 || true
-            fi
+    1|left)
+        command -v tuios >/dev/null 2>&1 || { echo "tuios not found" >&2; exit 1; }
+        if command -v bluetui >/dev/null 2>&1; then
+            tuios new-window bluetooth "${SESSION_ARGS[@]}" -- sh -c 'bluetui; tuios refresh-dock custom/bluetooth' >/dev/null
+        elif command -v bluetoothctl >/dev/null 2>&1; then
+            tuios new-window bluetooth "${SESSION_ARGS[@]}" -- sh -c 'bluetoothctl; tuios refresh-dock custom/bluetooth' >/dev/null
+        else
+            echo "Neither bluetui nor bluetoothctl found" >&2
+            exit 1
         fi
         ;;
-    right)
+    2|middle|center|3|right)
         if command -v bluetoothctl >/dev/null 2>&1; then
             show_out="$(bluetoothctl show 2>/dev/null || true)"
             if grep -q 'Powered: yes' <<< "$show_out"; then
