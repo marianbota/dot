@@ -42,7 +42,6 @@ changes never requires re-flashing an SD card.
 
 6. **Keep an explicit ownership boundary.**
    System paths managed by `install.sh`:
-   - `/etc/xdg/foot/foot.ini`
    - `/etc/keyd/default.conf`
    - `/etc/greetd/config.toml`
    - `/usr/local/bin/tbrowser-session`
@@ -55,6 +54,9 @@ changes never requires re-flashing an SD card.
    - Every regular file or symlink placed under `dotfiles/` in the repository
      (excluding `.gitkeep`) is mirrored into both `/etc/skel` and the target
      user's `$HOME` (`$SUDO_USER` when invoked with `sudo`, or `--user <name>`).
+     This includes `dotfiles/.config/foot/foot.ini`, deployed to
+     `~/.config/foot/foot.ini` and `/etc/skel/.config/foot/foot.ini` (instead
+     of modifying `/etc/xdg/foot/foot.ini`).
    - Existing files are backed up once to `*.bak` and then atomically replaced
      on every re-run; any newly created parent directories under `$HOME` are
      owned by the target user.

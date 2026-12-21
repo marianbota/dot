@@ -118,8 +118,9 @@ cage -s -- foot tuios
   (64-bit) and minimal Debian (`amd64` / `arm64`)
 - [`scripts/tbrowser-session`](./scripts/tbrowser-session) — Wayland session
   wrapper launched by `greetd`
-- [`configs/foot/foot.ini`](./configs/foot/foot.ini) — default `foot` config
-  with Sixel enabled and `JetBrainsMono Nerd Font Mono` (`/etc/xdg/foot/foot.ini`)
+- [`dotfiles/.config/foot/foot.ini`](./dotfiles/.config/foot/foot.ini) — default
+  `foot` config with Sixel enabled and `JetBrainsMono Nerd Font Mono` (deployed
+  to `~/.config/foot/foot.ini` and `/etc/skel/.config/foot/foot.ini`)
 - [`dotfiles/`](./dotfiles/) — user dotfiles mirrored into `$HOME` and
   `/etc/skel` on every install run (`.gitkeep` is ignored)
 - [`configs/keyd/default.conf`](./configs/keyd/default.conf) — `keyd` config

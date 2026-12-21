@@ -566,7 +566,6 @@ fi
 log "Step 8/9: Deploying configuration files, session launcher, and dotfiles..."
 prepare_repo_source
 
-install_file_with_backup "$REPO_SRC/configs/foot/foot.ini" /etc/xdg/foot/foot.ini 0644
 install_file_with_backup "$REPO_SRC/configs/keyd/default.conf" /etc/keyd/default.conf 0644
 install_file_with_backup "$REPO_SRC/scripts/tbrowser-session" /usr/local/bin/tbrowser-session 0755
 
