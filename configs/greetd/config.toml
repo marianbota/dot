@@ -1,0 +1,6 @@
+[terminal]
+vt = 1
+
+[default_session]
+command = "tuigreet --time --remember --greeting 'Tbrowser Distro' --cmd /usr/local/bin/tbrowser-session"
+user = "_greetd"

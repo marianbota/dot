@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+
+# greetd starts with a minimal environment; load standard login profiles if present.
+if [ -r /etc/profile ]; then
+    . /etc/profile
+fi
+if [ -r "${HOME}/.profile" ]; then
+    . "${HOME}/.profile"
+fi
+
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=cage
+export MOZ_ENABLE_WAYLAND=1
+
+# Ensure a D-Bus session bus exists for browsers (e.g., Epiphany/WebKitGTK).
+if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && command -v dbus-run-session >/dev/null 2>&1; then
+    exec dbus-run-session -- cage -s -- foot tuios
+fi
+
+exec cage -s -- foot tuios

@@ -1,0 +1,104 @@
+# Lightweight Terminal Distro
+
+A minimal Linux desktop blueprint targeting low-resource machines (down to a
+**Raspberry Pi Zero 2 W** on Raspberry Pi OS Lite 64-bit) as well as minimal
+Debian `x86_64` / `arm64` installs:
+
+- **`cage`** — minimal Wayland compositor hosting one fullscreen window (`-s`
+  enabled for `Ctrl+Alt+F2..F6` VT switching).
+- **`foot`** — lightweight Wayland-native terminal emulator (zero-OpenGL,
+  CPU/pixman renderer) with **Sixel** graphics enabled.
+- **`tuios`** — terminal window manager providing multiple panes/windows inside
+  `foot` (avoiding `cage`'s single-window limit).
+- **`keyd`** — kernel `evdev` daemon handling bare `Super` taps and
+  `Super+<key>` chords uniformly across terminals.
+- **`greetd` + `tuigreet`** — minimal username/password login screen (falls
+  back to `agreety` when `tuigreet` is unavailable in `apt`).
+- **`tbrowser`** — embedded headless Wayland compositor rendering unmodified
+  browsers inside `tuios` panes (via Sixel / KGP).
+- **`epiphany-browser`** — default PoC browser (with optional `chromium` or
+  `firefox-esr`).
+
+## PoC Installation
+
+On a fresh **Raspberry Pi OS Lite (64-bit)** or minimal **Debian** (`amd64` /
+`arm64`) installation:
+
+### Download and run standalone
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/marianbota/dot/main/install.sh
+sudo bash install.sh
+```
+
+Or run directly via pipe:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/marianbota/dot/main/install.sh | sudo bash
+```
+
+### Or clone the repository
+
+```sh
+git clone https://github.com/marianbota/dot.git
+cd dot
+sudo ./install.sh
+```
+
+Preview actions without modifying the system or requiring root:
+
+```sh
+./install.sh --dry-run
+```
+
+Common options:
+
+```sh
+# Install a different browser (epiphany | chromium | firefox | all)
+sudo ./install.sh --browser chromium
+
+# Override tbrowser GitHub release version (default: 0.1.0)
+sudo ./install.sh --tbrowser-version 0.1.0
+
+# Install tbrowser from a local .deb instead of downloading
+sudo ./install.sh --tbrowser-deb ./tbrowser_0.1.0_arm64.deb
+
+# Fetch configs from a specific branch/tag when running standalone (default: main)
+sudo bash install.sh --repo-ref main
+
+# Skip components you already have installed
+sudo ./install.sh --skip-tuios --skip-tbrowser
+```
+
+After installation completes, reboot to launch the `greetd` login screen:
+
+```sh
+sudo reboot
+```
+
+Press `Ctrl+Alt+F2` at any time to switch to a fallback TTY.
+
+## Session launch
+
+Launched by `greetd` via `/usr/local/bin/tbrowser-session`:
+
+```sh
+cage -s -- foot tuios
+```
+
+## Layout
+
+- [`install.sh`](./install.sh) — PoC installer for Raspberry Pi OS Lite
+  (64-bit) and minimal Debian (`amd64` / `arm64`)
+- [`scripts/tbrowser-session`](./scripts/tbrowser-session) — Wayland session
+  wrapper launched by `greetd`
+- [`configs/foot/foot.ini`](./configs/foot/foot.ini) — default `foot` config
+  with Sixel enabled (`/etc/xdg/foot/foot.ini`)
+- [`configs/keyd/default.conf`](./configs/keyd/default.conf) — `keyd` config
+  providing bare `Super` tap and `Super+<key>` chords (`/etc/keyd/default.conf`)
+- [`configs/greetd/config.toml`](./configs/greetd/config.toml) — template
+  `greetd` config (`/etc/greetd/config.toml`)
+- [`configs/ghostty/config`](./configs/ghostty/config) — optional `x86`
+  Ghostty config reference for `~/.config/ghostty/config`
+- [`docs/super-key-setup.md`](./docs/super-key-setup.md) — `Super` key design
+  and key separation (`Super` → `tuios`, `Ctrl` → apps & `tbrowser`)
