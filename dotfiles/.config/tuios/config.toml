@@ -1,7 +1,7 @@
 [dock]
 left = ["mode", "workspaces", "trail", "tape"]
 center = ["windows"]
-right = ["notifications", "copy-help", "custom/network", "custom/bluetooth", "cpu", "ram", "clock", "session-controls"]
+right = ["notifications", "copy-help", "custom/network", "custom/bluetooth", "custom/audio", "cpu", "ram", "clock", "session-controls"]
 
 [dock.custom.network]
 command = "$HOME/.config/tuios/dock/network.sh"
@@ -14,3 +14,9 @@ command = "$HOME/.config/tuios/dock/bluetooth.sh"
 refresh = "5s"
 on-click = "$HOME/.config/tuios/dock/bluetooth-click.sh"
 max-width = 24
+
+[dock.custom.audio]
+command = "$HOME/.config/tuios/dock/audio.sh"
+refresh = "5s"
+on-click = "$HOME/.config/tuios/dock/audio-click.sh"
+max-width = 16

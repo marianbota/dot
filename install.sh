@@ -25,6 +25,7 @@ SKIP_TUIOS=false
 SKIP_TBROWSER=false
 SKIP_CLIAMP=false
 SKIP_BLUETUI=false
+SKIP_AUDIO=false
 SKIP_FONT=false
 SKIP_DOTFILES=false
 DRY_RUN=false
@@ -62,6 +63,7 @@ Options:
   --skip-tbrowser             Skip installing tbrowser
   --skip-cliamp               Skip installing cliamp
   --skip-bluetui              Skip installing bluetui
+  --skip-audio                Skip PipeWire audio stack and pulsemixer (ALSA only)
   --skip-font                 Skip installing JetBrainsMono Nerd Font
   --skip-dotfiles             Skip mirroring dotfiles/ to $HOME and /etc/skel
   --repo-ref <ref>            Git branch or tag to fetch repo archive from when run
@@ -108,6 +110,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         --skip-bluetui)
             SKIP_BLUETUI=true
+            shift
+            ;;
+        --skip-audio)
+            SKIP_AUDIO=true
             shift
             ;;
         --skip-font)
@@ -455,7 +461,7 @@ if [[ "$IS_RPI" == true ]]; then
 fi
 
 # 1. Base APT packages (intentionally omits seatd so greetd + systemd-logind manage seats cleanly)
-log "Step 1/11: Recovering dpkg state, updating package index, and installing base packages..."
+log "Step 1/12: Recovering dpkg state, updating package index, and installing base packages..."
 run_cmd env DEBIAN_FRONTEND=noninteractive dpkg --configure -a
 run_cmd env DEBIAN_FRONTEND=noninteractive apt-get update
 BASE_PACKAGES=(
@@ -484,7 +490,7 @@ BASE_PACKAGES=(
 apt_install "${BASE_PACKAGES[@]}"
 
 # 2. Greeter selection (tuigreet preferred; agreety bundled with greetd as fallback)
-log "Step 2/11: Installing login greeter..."
+log "Step 2/12: Installing login greeter..."
 USE_TUIGREET=false
 if apt_has_package tuigreet; then
     USE_TUIGREET=true
@@ -494,7 +500,7 @@ else
 fi
 
 # 3. Browser installation
-log "Step 3/11: Installing browser selection ($BROWSER)..."
+log "Step 3/12: Installing browser selection ($BROWSER)..."
 BROWSER_PACKAGES=()
 case "$BROWSER" in
     epiphany)
@@ -512,8 +518,24 @@ case "$BROWSER" in
 esac
 apt_install "${BROWSER_PACKAGES[@]}"
 
-# 4. keyd installation (apt package on Debian Trixie+; source build fallback for Bookworm)
-log "Step 4/11: Installing keyd..."
+# 4. Audio stack (minimal PipeWire + WirePlumber + Bluetooth audio + pulsemixer)
+if [[ "$SKIP_AUDIO" == true ]]; then
+    log "Step 4/12: Skipping PipeWire audio stack (--skip-audio; ALSA only)."
+else
+    log "Step 4/12: Installing PipeWire audio stack..."
+    AUDIO_PACKAGES=(
+        pipewire
+        pipewire-alsa
+        pipewire-pulse
+        wireplumber
+        libspa-0.2-bluetooth
+        pulsemixer
+    )
+    apt_install "${AUDIO_PACKAGES[@]}"
+fi
+
+# 5. keyd installation (apt package on Debian Trixie+; source build fallback for Bookworm)
+log "Step 5/12: Installing keyd..."
 if apt_has_package keyd; then
     apt_install keyd
 else
@@ -530,11 +552,11 @@ else
     run_cmd systemctl daemon-reload
 fi
 
-# 5. tuios installation
+# 6. tuios installation
 if [[ "$SKIP_TUIOS" == true ]]; then
-    log "Step 5/11: Skipping tuios (--skip-tuios)."
+    log "Step 6/12: Skipping tuios (--skip-tuios)."
 else
-    log "Step 5/11: Installing tuios..."
+    log "Step 6/12: Installing tuios..."
     TUIOS_INSTALLER="$TMP_DIR/tuios-install.sh"
     run_cmd curl -fsSL https://raw.githubusercontent.com/Gaurav-Gosain/tuios/main/install.sh -o "$TUIOS_INSTALLER"
     run_cmd bash "$TUIOS_INSTALLER"
@@ -549,11 +571,11 @@ else
     fi
 fi
 
-# 6. tbrowser installation
+# 7. tbrowser installation
 if [[ "$SKIP_TBROWSER" == true ]]; then
-    log "Step 6/11: Skipping tbrowser (--skip-tbrowser)."
+    log "Step 7/12: Skipping tbrowser (--skip-tbrowser)."
 else
-    log "Step 6/11: Installing tbrowser..."
+    log "Step 7/12: Installing tbrowser..."
     if [[ -n "$TBROWSER_DEB" ]]; then
         DEB_PATH="$TBROWSER_DEB"
         log "Using local tbrowser package: $DEB_PATH"
@@ -567,11 +589,11 @@ else
     apt_install --reinstall --allow-downgrades "$DEB_PATH"
 fi
 
-# 7. cliamp installation
+# 8. cliamp installation
 if [[ "$SKIP_CLIAMP" == true ]]; then
-    log "Step 7/11: Skipping cliamp (--skip-cliamp)."
+    log "Step 8/12: Skipping cliamp (--skip-cliamp)."
 else
-    log "Step 7/11: Installing cliamp..."
+    log "Step 8/12: Installing cliamp..."
     CLIAMP_BIN="$TMP_DIR/cliamp-linux-${ARCH}"
     log "Downloading $CLIAMP_URL"
     run_cmd curl -fsSL -o "$CLIAMP_BIN" "$CLIAMP_URL"
@@ -581,11 +603,11 @@ else
     install_atomic "$CLIAMP_BIN" /usr/local/bin/cliamp 0755
 fi
 
-# 8. bluetui installation
+# 9. bluetui installation
 if [[ "$SKIP_BLUETUI" == true ]]; then
-    log "Step 8/11: Skipping bluetui (--skip-bluetui)."
+    log "Step 9/12: Skipping bluetui (--skip-bluetui)."
 else
-    log "Step 8/11: Installing bluetui..."
+    log "Step 9/12: Installing bluetui..."
     BLUETUI_BIN="$TMP_DIR/bluetui"
     log "Downloading $BLUETUI_URL"
     run_cmd curl -fsSL -o "$BLUETUI_BIN" "$BLUETUI_URL"
@@ -595,11 +617,11 @@ else
     install_atomic "$BLUETUI_BIN" /usr/local/bin/bluetui 0755
 fi
 
-# 9. JetBrainsMono Nerd Font installation
+# 10. JetBrainsMono Nerd Font installation
 if [[ "$SKIP_FONT" == true ]]; then
-    log "Step 9/11: Skipping Nerd Font (--skip-font)."
+    log "Step 10/12: Skipping Nerd Font (--skip-font)."
 else
-    log "Step 9/11: Installing ${NERD_FONT_NAME} Nerd Font..."
+    log "Step 10/12: Installing ${NERD_FONT_NAME} Nerd Font..."
     FONT_ARCHIVE="$TMP_DIR/${NERD_FONT_NAME}.tar.xz"
     FONT_STAGE="$TMP_DIR/nerd-font-stage"
     FONT_DEST="/usr/local/share/fonts/nerd-fonts/${NERD_FONT_NAME}"
@@ -618,8 +640,8 @@ else
     run_cmd fc-cache -f /usr/local/share/fonts
 fi
 
-# 10. Deploy system configuration files, session wrapper, and user dotfiles
-log "Step 10/11: Deploying configuration files, session launcher, and dotfiles..."
+# 11. Deploy system configuration files, session wrapper, and user dotfiles
+log "Step 11/12: Deploying configuration files, session launcher, and dotfiles..."
 prepare_repo_source
 
 install_file_with_backup "$REPO_SRC/configs/keyd/default.conf" /etc/keyd/default.conf 0644
@@ -673,8 +695,8 @@ else
     fi
 fi
 
-# 11. Configure systemd services and user groups (do NOT start greetd or restart NetworkManager now)
-log "Step 11/11: Enabling systemd services and user groups..."
+# 12. Configure systemd services and user groups (do NOT start greetd or restart NetworkManager now)
+log "Step 12/12: Enabling systemd services and user groups..."
 run_cmd systemctl daemon-reload
 run_cmd systemctl enable keyd.service
 run_cmd systemctl restart keyd.service
@@ -687,8 +709,18 @@ for svc in NetworkManager.service bluetooth.service; do
     fi
 done
 
+if [[ "$SKIP_AUDIO" != true ]]; then
+    for user_unit in pipewire.socket pipewire-pulse.socket wireplumber.service; do
+        if [[ "$DRY_RUN" == true ]]; then
+            log "Would enable global user unit $user_unit if present."
+        elif systemctl --global list-unit-files "$user_unit" --no-legend 2>/dev/null | grep -q "^${user_unit}"; then
+            systemctl --global enable "$user_unit"
+        fi
+    done
+fi
+
 if [[ -n "$TARGET_USER" ]]; then
-    for grp in netdev bluetooth; do
+    for grp in netdev bluetooth audio; do
         if [[ "$DRY_RUN" == true ]]; then
             log "Would add $TARGET_USER to group '$grp' if group exists."
         elif getent group "$grp" >/dev/null 2>&1; then
@@ -757,6 +789,7 @@ log "Installation complete!"
 log "  Greeter: $([[ "$USE_TUIGREET" == true ]] && echo "tuigreet" || echo "agreety") (user: $GREETD_USER)"
 log "  Session: /usr/local/bin/tbrowser-session (cage -s -- foot tuios)"
 log "  Browser: $BROWSER"
+log "  Audio: $([[ "$SKIP_AUDIO" == true ]] && echo "ALSA only (--skip-audio)" || echo "PipeWire + WirePlumber + pulsemixer")"
 log "  Cliamp: $([[ "$SKIP_CLIAMP" == true ]] && echo "skipped" || echo "/usr/local/bin/cliamp")"
 log "  Bluetui: $([[ "$SKIP_BLUETUI" == true ]] && echo "skipped" || echo "/usr/local/bin/bluetui")"
 log "  Font: $([[ "$SKIP_FONT" == true ]] && echo "skipped" || echo "${NERD_FONT_NAME} Nerd Font")"

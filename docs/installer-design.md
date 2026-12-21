@@ -45,7 +45,9 @@ changes never requires re-flashing an SD card.
    Never run `systemctl start` or `systemctl restart` on `greetd.service` or
    `NetworkManager.service` during installation (so live desktop and SSH
    sessions stay connected); only `enable` them and set
-   `systemctl set-default graphical.target`.
+   `systemctl set-default graphical.target`. PipeWire/WirePlumber user units are
+   enabled globally (`systemctl --global enable`), never started inside root's
+   session.
 
 6. **Keep an explicit ownership boundary.**
    System paths managed by `install.sh`:
@@ -66,7 +68,8 @@ changes never requires re-flashing an SD card.
      This includes `dotfiles/.config/foot/foot.ini`, deployed to
      `~/.config/foot/foot.ini` and `/etc/skel/.config/foot/foot.ini` (instead
      of modifying `/etc/xdg/foot/foot.ini`), and `dotfiles/.config/tuios/`
-     (`config.toml` and `dock/*.sh`).
+     (`config.toml` and `dock/*.sh` for `custom/network`, `custom/bluetooth`,
+     and `custom/audio`).
    - Existing files are backed up once to `*.bak` and then atomically replaced
      on every re-run; any newly created parent directories under `$HOME` are
      owned by the target user.

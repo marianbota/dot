@@ -26,6 +26,10 @@ Debian `x86_64` / `arm64` installs:
   player (installed to `/usr/local/bin/cliamp` with `alsa-utils`).
 - **`network-manager` + `bluez` + `bluetui`** — Wi-Fi/Ethernet and Bluetooth
   backends wired into custom `tuios` dock widgets.
+- **`pipewire` + `wireplumber` + `pulsemixer`** — minimal audio stack (with
+  `pipewire-alsa`, `pipewire-pulse`, and `libspa-0.2-bluetooth`) covering
+  browser audio, `cliamp`, and Bluetooth headphones; skippable via
+  `--skip-audio` for ALSA-only low-RAM builds.
 
 ## PoC Installation
 
@@ -78,7 +82,7 @@ sudo bash install.sh --repo-ref main
 sudo ./install.sh --user pi
 
 # Skip components you already have installed
-sudo ./install.sh --skip-tuios --skip-tbrowser --skip-cliamp --skip-bluetui --skip-font --skip-dotfiles
+sudo ./install.sh --skip-tuios --skip-tbrowser --skip-cliamp --skip-bluetui --skip-audio --skip-font --skip-dotfiles
 ```
 
 ### Custom `tuios` dock components
@@ -96,6 +100,11 @@ adds two interactive widgets to the right side of the `tuios` dock:
   - **Left-click:** opens `bluetui` (or `bluetoothctl` fallback) in a new
     `tuios` window.
   - **Right-click:** toggles Bluetooth power on/off.
+- **`custom/audio`** (`audio.sh` / `audio-click.sh`) — shows default output
+  volume and mute state via `wpctl` (with `amixer` fallback).
+  - **Left-click:** opens `pulsemixer` (or `alsamixer` fallback) in a new
+    `tuios` window.
+  - **Right-click:** toggles mute.
 
 ### Custom user dotfiles (`dotfiles/`)
 
@@ -142,7 +151,7 @@ cage -s -- foot tuios
   `foot` config with Sixel enabled and `JetBrainsMono Nerd Font Mono` (deployed
   to `~/.config/foot/foot.ini` and `/etc/skel/.config/foot/foot.ini`)
 - [`dotfiles/.config/tuios/`](./dotfiles/.config/tuios/) — `tuios` config and
-  custom dock scripts for Wi-Fi/Ethernet and Bluetooth
+  custom dock scripts for Wi-Fi/Ethernet, Bluetooth, and Audio
 - [`dotfiles/`](./dotfiles/) — user dotfiles mirrored into `$HOME` and
   `/etc/skel` on every install run (`.gitkeep` is ignored)
 - [`configs/keyd/default.conf`](./configs/keyd/default.conf) — `keyd` config
