@@ -63,4 +63,5 @@ duration = 3
 warning_duration = 3
 
 [startup]
+tiled = true
 layout = "scrolling"
