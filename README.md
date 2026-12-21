@@ -24,6 +24,8 @@ Debian `x86_64` / `arm64` installs:
   `firefox-esr`).
 - **`cliamp`** (`https://www.cliamp.stream/`) — Winamp-inspired terminal music
   player (installed to `/usr/local/bin/cliamp` with `alsa-utils`).
+- **`network-manager` + `bluez` + `bluetui`** — Wi-Fi/Ethernet and Bluetooth
+  backends wired into custom `tuios` dock widgets.
 
 ## PoC Installation
 
@@ -76,8 +78,24 @@ sudo bash install.sh --repo-ref main
 sudo ./install.sh --user pi
 
 # Skip components you already have installed
-sudo ./install.sh --skip-tuios --skip-tbrowser --skip-cliamp --skip-font --skip-dotfiles
+sudo ./install.sh --skip-tuios --skip-tbrowser --skip-cliamp --skip-bluetui --skip-font --skip-dotfiles
 ```
+
+### Custom `tuios` dock components
+
+[`dotfiles/.config/tuios/config.toml`](./dotfiles/.config/tuios/config.toml)
+adds two interactive widgets to the right side of the `tuios` dock:
+
+- **`custom/network`** (`network.sh` / `network-click.sh`) — shows Ethernet or
+  Wi-Fi signal/SSID via `nmcli` (with `/sys/class/net` fallback).
+  - **Left-click:** opens `nmtui` in a new `tuios` window.
+  - **Right-click:** toggles Wi-Fi radio on/off.
+  - **Middle-click:** triggers a Wi-Fi rescan.
+- **`custom/bluetooth`** (`bluetooth.sh` / `bluetooth-click.sh`) — shows
+  Bluetooth adapter state and connected device(s) via `bluetoothctl`.
+  - **Left-click:** opens `bluetui` (or `bluetoothctl` fallback) in a new
+    `tuios` window.
+  - **Right-click:** toggles Bluetooth power on/off.
 
 ### Custom user dotfiles (`dotfiles/`)
 
@@ -123,6 +141,8 @@ cage -s -- foot tuios
 - [`dotfiles/.config/foot/foot.ini`](./dotfiles/.config/foot/foot.ini) — default
   `foot` config with Sixel enabled and `JetBrainsMono Nerd Font Mono` (deployed
   to `~/.config/foot/foot.ini` and `/etc/skel/.config/foot/foot.ini`)
+- [`dotfiles/.config/tuios/`](./dotfiles/.config/tuios/) — `tuios` config and
+  custom dock scripts for Wi-Fi/Ethernet and Bluetooth
 - [`dotfiles/`](./dotfiles/) — user dotfiles mirrored into `$HOME` and
   `/etc/skel` on every install run (`.gitkeep` is ignored)
 - [`configs/keyd/default.conf`](./configs/keyd/default.conf) — `keyd` config

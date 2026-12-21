@@ -29,6 +29,8 @@ changes never requires re-flashing an SD card.
      ("Text file busy").
    - `cliamp` is downloaded from GitHub Releases and installed atomically to
      `/usr/local/bin/cliamp` via `install_atomic` (`mv -f`).
+   - `bluetui` is downloaded from GitHub Releases and installed atomically to
+     `/usr/local/bin/bluetui` via `install_atomic` (`mv -f`).
    - Source-built daemons (such as `keyd` on Bookworm) stop their service
      before `make install` and reload systemd units afterward.
    - Nerd Font installs replace `/usr/local/share/fonts/nerd-fonts/JetBrainsMono/`
@@ -40,8 +42,9 @@ changes never requires re-flashing an SD card.
    `apt-get install` so re-runs never stall on dpkg prompts.
 
 5. **Keep it safe to run from a live session.**
-   Never run `systemctl start` or `systemctl restart` on `greetd.service`
-   during installation; only `enable` it and set
+   Never run `systemctl start` or `systemctl restart` on `greetd.service` or
+   `NetworkManager.service` during installation (so live desktop and SSH
+   sessions stay connected); only `enable` them and set
    `systemctl set-default graphical.target`.
 
 6. **Keep an explicit ownership boundary.**
@@ -51,6 +54,7 @@ changes never requires re-flashing an SD card.
    - `/usr/local/bin/tbrowser-session`
    - `/usr/local/bin/tuios`
    - `/usr/local/bin/cliamp`
+   - `/usr/local/bin/bluetui`
    - `/usr/local/share/fonts/nerd-fonts/JetBrainsMono/`
    - `/var/cache/tuigreet` (ownership enforced recursively for the greeter user)
    - `/etc/skel/<dotfile>` (mirrored from `dotfiles/` for newly created users)
@@ -61,7 +65,8 @@ changes never requires re-flashing an SD card.
      user's `$HOME` (`$SUDO_USER` when invoked with `sudo`, or `--user <name>`).
      This includes `dotfiles/.config/foot/foot.ini`, deployed to
      `~/.config/foot/foot.ini` and `/etc/skel/.config/foot/foot.ini` (instead
-     of modifying `/etc/xdg/foot/foot.ini`).
+     of modifying `/etc/xdg/foot/foot.ini`), and `dotfiles/.config/tuios/`
+     (`config.toml` and `dock/*.sh`).
    - Existing files are backed up once to `*.bak` and then atomically replaced
      on every re-run; any newly created parent directories under `$HOME` are
      owned by the target user.
