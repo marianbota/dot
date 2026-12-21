@@ -7,7 +7,11 @@ Debian `x86_64` / `arm64` installs:
 - **`cage`** — minimal Wayland compositor hosting one fullscreen window (`-s`
   enabled for `Ctrl+Alt+F2..F6` VT switching).
 - **`foot`** — lightweight Wayland-native terminal emulator (zero-OpenGL,
-  CPU/pixman renderer) with **Sixel** graphics enabled.
+  CPU/pixman renderer) with **Sixel** graphics enabled and **JetBrainsMono
+  Nerd Font Mono**.
+- **`JetBrainsMono Nerd Font`** — installed system-wide to
+  `/usr/local/share/fonts/nerd-fonts/JetBrainsMono/` for icons and glyphs in
+  `tuios` and terminal apps.
 - **`tuios`** — terminal window manager providing multiple panes/windows inside
   `foot` (avoiding `cage`'s single-window limit).
 - **`keyd`** — kernel `evdev` daemon handling bare `Super` taps and
@@ -63,12 +67,25 @@ sudo ./install.sh --tbrowser-version 0.1.0
 # Install tbrowser from a local .deb instead of downloading
 sudo ./install.sh --tbrowser-deb ./tbrowser_0.1.0_arm64.deb
 
-# Fetch configs from a specific branch/tag when running standalone (default: main)
+# Fetch configs/dotfiles from a specific branch/tag when running standalone (default: main)
 sudo bash install.sh --repo-ref main
 
+# Target a specific user's home directory for dotfiles/ (default: $SUDO_USER)
+sudo ./install.sh --user pi
+
 # Skip components you already have installed
-sudo ./install.sh --skip-tuios --skip-tbrowser
+sudo ./install.sh --skip-tuios --skip-tbrowser --skip-font --skip-dotfiles
 ```
+
+### Custom user dotfiles (`dotfiles/`)
+
+Drop any user configuration file under [`dotfiles/`](./dotfiles/) matching its
+layout relative to `$HOME` (for example, `dotfiles/.config/tuios/config.toml`
+or `dotfiles/.bashrc`). On every run, `install.sh` automatically mirrors and
+atomically replaces those files into both `/etc/skel` and the target user's
+`$HOME` (`$SUDO_USER`, or `--user <name>`), backing up any pre-existing file
+once to `*.bak` and creating missing subdirectories owned by that user. This
+works identically from a local clone or when running `install.sh` standalone.
 
 ### Re-running & Idempotency
 
@@ -102,7 +119,9 @@ cage -s -- foot tuios
 - [`scripts/tbrowser-session`](./scripts/tbrowser-session) — Wayland session
   wrapper launched by `greetd`
 - [`configs/foot/foot.ini`](./configs/foot/foot.ini) — default `foot` config
-  with Sixel enabled (`/etc/xdg/foot/foot.ini`)
+  with Sixel enabled and `JetBrainsMono Nerd Font Mono` (`/etc/xdg/foot/foot.ini`)
+- [`dotfiles/`](./dotfiles/) — user dotfiles mirrored into `$HOME` and
+  `/etc/skel` on every install run (`.gitkeep` is ignored)
 - [`configs/keyd/default.conf`](./configs/keyd/default.conf) — `keyd` config
   providing bare `Super` tap and `Super+<key>` chords (`/etc/keyd/default.conf`)
 - [`configs/greetd/config.toml`](./configs/greetd/config.toml) — template

@@ -27,6 +27,8 @@ changes never requires re-flashing an SD card.
      ("Text file busy").
    - Source-built daemons (such as `keyd` on Bookworm) stop their service
      before `make install` and reload systemd units afterward.
+   - Nerd Font installs replace `/usr/local/share/fonts/nerd-fonts/JetBrainsMono/`
+     cleanly and rebuild the font cache via `fc-cache -f /usr/local/share/fonts`.
 
 4. **Recover from interrupted runs and stay non-interactive.**
    Run `dpkg --configure -a` before `apt-get update`, and pass
@@ -45,11 +47,18 @@ changes never requires re-flashing an SD card.
    - `/etc/greetd/config.toml`
    - `/usr/local/bin/tbrowser-session`
    - `/usr/local/bin/tuios`
+   - `/usr/local/share/fonts/nerd-fonts/JetBrainsMono/`
    - `/var/cache/tuigreet` (ownership enforced recursively for the greeter user)
+   - `/etc/skel/<dotfile>` (mirrored from `dotfiles/` for newly created users)
 
-   User-level files under `$HOME` (for example, `~/.config/foot/foot.ini`) are
-   intentionally left untouched and will override `/etc/xdg/*` if created
-   manually.
+   User dotfiles managed by `install.sh`:
+   - Every regular file or symlink placed under `dotfiles/` in the repository
+     (excluding `.gitkeep`) is mirrored into both `/etc/skel` and the target
+     user's `$HOME` (`$SUDO_USER` when invoked with `sudo`, or `--user <name>`).
+   - Existing files are backed up once to `*.bak` and then atomically replaced
+     on every re-run; any newly created parent directories under `$HOME` are
+     owned by the target user.
+   - Files in `$HOME` that are not present in `dotfiles/` are left untouched.
 
 7. **Browser switching note.**
    Switching `--browser` installs the newly requested browser without purging
