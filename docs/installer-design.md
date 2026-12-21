@@ -52,6 +52,7 @@ changes never requires re-flashing an SD card.
 6. **Keep an explicit ownership boundary.**
    System paths managed by `install.sh`:
    - `/etc/keyd/default.conf`
+   - `/etc/udev/rules.d/61-tbrowser-rfkill.rules`
    - `/etc/greetd/config.toml`
    - `/usr/local/bin/tbrowser-session`
    - `/usr/local/bin/tuios`

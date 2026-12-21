@@ -19,6 +19,9 @@ refresh_dock() {
 case "$BUTTON" in
     1|left)
         command -v tuios >/dev/null 2>&1 || { echo "tuios not found" >&2; exit 1; }
+        if command -v rfkill >/dev/null 2>&1; then
+            rfkill unblock bluetooth >/dev/null 2>&1 || true
+        fi
         if command -v bluetui >/dev/null 2>&1; then
             tuios new-window bluetooth ${SESSION_ARGS[@]+"${SESSION_ARGS[@]}"} -- sh -c 'bluetui; tuios refresh-dock custom/bluetooth' >/dev/null
         elif command -v bluetoothctl >/dev/null 2>&1; then

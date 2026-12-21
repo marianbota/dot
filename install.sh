@@ -645,6 +645,7 @@ log "Step 11/12: Deploying configuration files, session launcher, and dotfiles..
 prepare_repo_source
 
 install_file_with_backup "$REPO_SRC/configs/keyd/default.conf" /etc/keyd/default.conf 0644
+install_file_with_backup "$REPO_SRC/configs/udev/61-tbrowser-rfkill.rules" /etc/udev/rules.d/61-tbrowser-rfkill.rules 0644
 install_file_with_backup "$REPO_SRC/scripts/tbrowser-session" /usr/local/bin/tbrowser-session 0755
 
 # Detect the system user created by Debian's greetd package (_greetd by default).
@@ -706,8 +707,23 @@ for svc in NetworkManager.service bluetooth.service; do
         log "Would enable $svc if present (without restarting NetworkManager)."
     elif systemctl list-unit-files "$svc" --no-legend 2>/dev/null | grep -q "^${svc}"; then
         systemctl enable "$svc"
+        if [[ "$svc" == "bluetooth.service" ]]; then
+            systemctl start bluetooth.service >/dev/null 2>&1 || true
+        fi
     fi
 done
+
+if [[ "$DRY_RUN" == true ]]; then
+    log "Would reload udev rules for /dev/rfkill and run 'rfkill unblock bluetooth'."
+else
+    if command -v udevadm >/dev/null 2>&1; then
+        udevadm control --reload-rules >/dev/null 2>&1 || true
+        udevadm trigger --subsystem-match=misc --sysname-match=rfkill >/dev/null 2>&1 || true
+    fi
+    if command -v rfkill >/dev/null 2>&1; then
+        rfkill unblock bluetooth >/dev/null 2>&1 || true
+    fi
+fi
 
 if [[ "$SKIP_AUDIO" != true ]]; then
     for user_unit in pipewire.socket pipewire-pulse.socket wireplumber.service; do
