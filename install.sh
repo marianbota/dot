@@ -419,6 +419,7 @@ if [[ -f "$AUTOLOGIN_CONF" ]]; then
 fi
 
 run_cmd systemctl enable greetd.service
+run_cmd systemctl set-default graphical.target
 
 # Post-install Raspberry Pi and low-RAM checks
 if [[ "$IS_RPI" == true ]]; then

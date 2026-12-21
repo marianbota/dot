@@ -1,13 +1,21 @@
 #!/bin/sh
-set -eu
 
 # greetd starts with a minimal environment; load standard login profiles if present.
+# Source profiles before enabling strict mode because /etc/profile and ~/.profile
+# commonly reference unset variables (e.g. $BASH_VERSION, $PS1).
 if [ -r /etc/profile ]; then
     . /etc/profile
 fi
-if [ -r "${HOME}/.profile" ]; then
+if [ -r "${HOME:-}/.profile" ]; then
     . "${HOME}/.profile"
 fi
+
+set -eu
+
+case ":${PATH:-}:" in
+    *:/usr/local/bin:*) ;;
+    *) export PATH="/usr/local/bin:${PATH:-/usr/bin:/bin}" ;;
+esac
 
 export XDG_SESSION_TYPE=wayland
 export XDG_CURRENT_DESKTOP=cage
