@@ -251,8 +251,15 @@ if [[ -r /proc/device-tree/model ]]; then
     fi
 fi
 
-TMP_DIR="$(mktemp -d)"
+# Prefer disk-backed /var/tmp over /tmp, which Debian 13 (Trixie) mounts as
+# RAM-backed tmpfs (~200 MB on a 512 MB Raspberry Pi Zero 2 W).
+if [[ -d /var/tmp && -w /var/tmp ]]; then
+    TMP_DIR="$(mktemp -d /var/tmp/tbrowser-install.XXXXXX)"
+else
+    TMP_DIR="$(mktemp -d)"
+fi
 chmod 0755 "$TMP_DIR"
+export TMPDIR="$TMP_DIR"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
 run_cmd() {
@@ -569,6 +576,7 @@ else
             die "tuios installation completed, but /usr/local/bin/tuios was not found or is not executable."
         fi
     fi
+    run_cmd rm -f "$TUIOS_INSTALLER"
 fi
 
 # 7. tbrowser installation
@@ -587,6 +595,9 @@ else
         run_cmd chmod 0644 "$DEB_PATH"
     fi
     apt_install --reinstall --allow-downgrades "$DEB_PATH"
+    if [[ -z "$TBROWSER_DEB" ]]; then
+        run_cmd rm -f "$DEB_PATH"
+    fi
 fi
 
 # 8. cliamp installation
@@ -601,6 +612,7 @@ else
         die "Downloaded cliamp binary is missing or empty: $CLIAMP_BIN"
     fi
     install_atomic "$CLIAMP_BIN" /usr/local/bin/cliamp 0755
+    run_cmd rm -f "$CLIAMP_BIN"
 fi
 
 # 9. bluetui installation
@@ -615,6 +627,7 @@ else
         die "Downloaded bluetui binary is missing or empty: $BLUETUI_BIN"
     fi
     install_atomic "$BLUETUI_BIN" /usr/local/bin/bluetui 0755
+    run_cmd rm -f "$BLUETUI_BIN"
 fi
 
 # 10. JetBrainsMono Nerd Font installation
@@ -627,7 +640,14 @@ else
     FONT_DEST="/usr/local/share/fonts/nerd-fonts/${NERD_FONT_NAME}"
     run_cmd mkdir -p "$FONT_STAGE"
     run_cmd curl -fsSL -o "$FONT_ARCHIVE" "$NERD_FONT_URL"
-    run_cmd tar -xJf "$FONT_ARCHIVE" -C "$FONT_STAGE"
+    if [[ "$DRY_RUN" == true ]]; then
+        run_cmd tar -xJf "$FONT_ARCHIVE" -C "$FONT_STAGE" --wildcards --no-anchored 'JetBrainsMonoNerdFontMono-*.ttf'
+    else
+        if ! tar -xJf "$FONT_ARCHIVE" -C "$FONT_STAGE" --wildcards --no-anchored 'JetBrainsMonoNerdFontMono-*.ttf'; then
+            warn "Pattern 'JetBrainsMonoNerdFontMono-*.ttf' not found in archive; extracting all fonts."
+            tar -xJf "$FONT_ARCHIVE" -C "$FONT_STAGE"
+        fi
+    fi
     run_cmd rm -rf "$FONT_DEST"
     run_cmd install -d -m 0755 "$FONT_DEST"
     if [[ "$DRY_RUN" == true ]]; then
@@ -637,6 +657,7 @@ else
         [[ "${#font_files[@]}" -gt 0 ]] || die "No .ttf/.otf font files found in $FONT_ARCHIVE"
         install -m 0644 -t "$FONT_DEST" "${font_files[@]}"
     fi
+    run_cmd rm -rf "$FONT_ARCHIVE" "$FONT_STAGE"
     run_cmd fc-cache -f /usr/local/share/fonts
 fi
 

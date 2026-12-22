@@ -35,6 +35,10 @@ changes never requires re-flashing an SD card.
      before `make install` and reload systemd units afterward.
    - Nerd Font installs replace `/usr/local/share/fonts/nerd-fonts/JetBrainsMono/`
      cleanly and rebuild the font cache via `fc-cache -f /usr/local/share/fonts`.
+     Staging uses disk-backed `/var/tmp` (with `TMPDIR` exported) instead of
+     RAM-backed `/tmp`, and Step 10 extracts `JetBrainsMonoNerdFontMono-*.ttf`
+     (with full-archive fallback) plus removes downloaded artifacts after each
+     step so 512 MB boards like the Raspberry Pi Zero 2 W never exhaust `tmpfs`.
 
 4. **Recover from interrupted runs and stay non-interactive.**
    Run `dpkg --configure -a` before `apt-get update`, and pass
